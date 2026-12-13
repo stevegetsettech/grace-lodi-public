@@ -1,3 +1,5 @@
+// A local preview tab gets its own copy of sessionStorage at creation.
+if (document.querySelector('#payload') && window.opener) window.opener = null;
 const find = selector => document.querySelector(selector);
 const payload = find('#payload');
 const bytes = text => Uint8Array.from(atob(text),c=>c.charCodeAt(0));
@@ -33,8 +35,11 @@ if (payload) {
     window.addEventListener('pageshow',e=>{
       if(e.persisted && !sessionStorage.getItem(storageKey)) location.reload();
     });
+    const loaded = new Map();
     for(const img of document.querySelectorAll('[data-src]')) {
-      media(img.dataset.src).then(url=>img.src=url).catch(()=>{
+      const path = img.dataset.src;
+      if (!loaded.has(path)) loaded.set(path, media(path));
+      loaded.get(path).then(url=>img.src=url).catch(()=>{
         img.dispatchEvent(new Event('error'));
       });
     }
@@ -91,7 +96,12 @@ function initialize(){
       const {left,right,top,bottom} = viewer.getBoundingClientRect();
       if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) viewer.close();
     };
-    const triggers = [...document.querySelectorAll('.clipping button')];
+    const requested = new URLSearchParams(location.search).get('photo');
+    const photos = [...document.querySelectorAll('.history-photo, .hero-enlarge')];
+    const selected = photos.find(a => new URL(a.href).searchParams.get('photo') === requested);
+    const isNews = !!selected?.closest('.clipping');
+    const triggers = photos.filter(a => !!a.closest('.clipping') === isNews);
+    viewer.classList.toggle('album-view', !isNews);
     const [previous,next] = viewer.querySelectorAll('.print-controls button');
     let current = 0;
     let start;
@@ -99,19 +109,32 @@ function initialize(){
       start = null;
       current = (index + triggers.length) % triggers.length;
       const trigger = triggers[current];
-      const source = trigger.querySelector('img');
-      const link = trigger.closest('figure').querySelector('a');
+      const source = trigger.querySelector('img') || find('.history-hero img');
+      const link = trigger.closest('.clipping')?.querySelector('figcaption a');
       const image = source.cloneNode();
       image.loading = 'eager';
-      if (!image.hasAttribute('src')) source.addEventListener('load',()=>image.src=source.src,{once:true});
+      if (!image.hasAttribute('src')) {
+        source.loading = 'eager';
+        source.addEventListener('load',()=>image.src=source.src,{once:true});
+      }
       pane.replaceChildren(image);
-      viewer.querySelector('a').href = link.href;
+      const original = viewer.querySelector('a');
+      original.hidden = !link;
+      if (link) original.href = link.href;
+      find('#clipping-title').textContent = link ? 'Lodi News-Sentinel' : 'Grace photo album';
+      document.title = (link?.textContent || source.alt) + ' | Grace Lodi';
+      history.replaceState(null,'',trigger.href);
       viewer.querySelector('[role="status"]').textContent = (current+1)+' of '+triggers.length;
       if (!viewer.open) viewer.showModal();
       magnify(false);
       pane.scrollTop = 0;
     }
-    triggers.forEach((trigger,index)=>trigger.onclick = () => show(index));
+    if (selected) show(triggers.indexOf(selected));
+    viewer.onclose = () => {
+      history.replaceState(null,'',location.pathname);
+      document.title = 'Our History | Grace Lodi';
+      triggers[current].focus();
+    };
     previous.onclick = () => show(current-1);
     next.onclick = () => show(current+1);
     viewer.onkeydown = event => {
