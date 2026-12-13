@@ -231,12 +231,7 @@ nav{margin-left:auto;gap:var(--nav-gap);font-size:clamp(15px,1.1vw,17px)}
 .calendar iframe{height:clamp(520px,70vh,850px);background:white}
 .connect .split{align-items:start}
 .connect address{font-style:normal;border-left:3px solid var(--gold);padding-left:20px}
-#connect{background:white;border-radius:14px;box-shadow:0 6px 24px #15263910;padding:clamp(18px,3vw,42px);min-width:0}
-#connect label{display:block;font-weight:650}
-#connect input,#connect select,#connect textarea{font:400 16px/1.5 DM,sans-serif;display:block;color:var(--navy);background:white;border:1px solid #97a3ae;border-radius:6px;width:100%;padding:10px;margin:5px 0 18px}
-#connect p{margin:12px 0}
-#destination{font-weight:650;overflow-wrap:anywhere}
-#connect button{width:100%}
+#connect{display:block;width:100%;min-width:0;height:1050px;aspect-ratio:auto;margin:0;background:white;border-radius:14px;box-shadow:0 6px 24px #15263910}
 @media(max-width:880px){
   .connect .split{grid-template-columns:minmax(0,1fr)}
   .children-families .split img{max-height:380px}
@@ -244,7 +239,7 @@ nav{margin-left:auto;gap:var(--nav-gap);font-size:clamp(15px,1.1vw,17px)}
 .deacons h1{font-size:clamp(34px,4.5vw,68px)}
 @media(max-width:480px){
   .connect h1,.children-families h1,.calendar h1{font-size:clamp(35px,10vw,44px)}
-  #connect select{padding-inline:5px}
+  #connect{height:1140px}
 }
 
 .history-hero{position:relative;isolation:isolate;color:white;background:var(--navy);padding:clamp(70px,9vw,154px) 0}
